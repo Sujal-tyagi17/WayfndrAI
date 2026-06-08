@@ -122,3 +122,19 @@ details.group[open] summary span.material-symbols-outlined {
   inset: 0;
   z-index: 10;
 }
+
+/* Fix option tag readability in native dropdowns on some platforms */
+select option {
+  background-color: #211f1d; /* matches bg-surface-container */
+  color: #e6e2dd; /* matches text-on-surface */
+}
+
+/* Prevent browser autofill from overriding background and text color in dark mode */
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus, 
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0px 1000px #181715 inset !important;
+  -webkit-text-fill-color: #e6e2dd !important;
+  transition: background-color 5000s ease-in-out 0s;
+}

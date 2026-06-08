@@ -25,7 +25,7 @@ const TravelComponents = {
 
     const carrier = flight.carrier || "ESTIMATE";
     const price = flight.price || 0;
-    const timeStr = (flight.time && flight.time.includes(" - ")) ? flight.time : (flight.legs && flight.legs.length ? `${flight.legs[0].from || ''} - ${flight.legs[-1] if false else ''}` : "-- - --");
+    const timeStr = (flight.time && flight.time.includes(" - ")) ? flight.time : (flight.legs && flight.legs.length ? `${flight.legs[0].from || ''} - ${flight.legs[flight.legs.length - 1]?.to || ''}` : "-- - --");
     const duration = flight.duration || `${flight.legs && flight.legs.length ? 'N/A' : 'N/A'}`;
 
     return `
@@ -47,7 +47,7 @@ const TravelComponents = {
         <div class="flex items-center justify-between py-3 border-t border-b border-outline-variant/10 font-data-mono text-xs">
           <div>
             <p class="text-[10px] font-label-caps text-on-surface-variant">DEP</p>
-            <p class="font-bold">${(flight.time && flight.time.split ? flight.time.split(' - ')[0] : '--')}</p>
+            <p class="font-bold">${(timeStr && timeStr.split ? timeStr.split(' - ')[0] : '--')}</p>
           </div>
           <div class="flex-grow px-4 flex flex-col items-center">
             <span class="text-[10px] text-secondary font-bold">${duration}</span>
@@ -59,7 +59,7 @@ const TravelComponents = {
           </div>
           <div class="text-right">
             <p class="text-[10px] font-label-caps text-on-surface-variant">ARR</p>
-            <p class="font-bold">${(flight.time && flight.time.split ? flight.time.split(' - ')[1] : '--')}</p>
+            <p class="font-bold">${(timeStr && timeStr.split ? timeStr.split(' - ')[1] : '--')}</p>
           </div>
         </div>
 
@@ -87,7 +87,7 @@ const TravelComponents = {
         <div class="h-44 w-full relative overflow-hidden">
           <img src="${hotelImage}" alt="${hotel.name}" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" />
           <div class="absolute top-4 left-4 bg-background/85 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold text-tertiary border border-tertiary/20 font-label-caps">
-            ${hotel.type.toUpperCase()}
+            ${(hotel.type || 'Hotel').toUpperCase()}
           </div>
           <div class="absolute bottom-4 right-4 bg-background/90 backdrop-blur-md px-3 py-1 rounded-lg text-right border border-outline-variant/20">
             <span class="font-data-mono text-base font-bold text-secondary">₹${hotel.price.toLocaleString()}</span>
@@ -140,14 +140,14 @@ const TravelComponents = {
 
       // Add a nice photo placeholder for checkout/hotel check-in if relevant
       let visualHtml = "";
-      if (ev.title.includes("Check-in") || ev.title.includes("Alaya") || ev.title.includes("Resort")) {
+      if (ev.title && (ev.title.includes("Check-in") || ev.title.includes("Alaya") || ev.title.includes("Resort"))) {
         visualHtml = `
           <div class="grid grid-cols-2 gap-2 mt-4">
             <div class="h-32 rounded-lg bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=400&q=80')"></div>
             <div class="h-32 rounded-lg bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=400&q=80')"></div>
           </div>
         `;
-      } else if (ev.title.includes("Locavore") || ev.title.includes("Tasting") || ev.title.includes("Sushi")) {
+      } else if (ev.title && (ev.title.includes("Locavore") || ev.title.includes("Tasting") || ev.title.includes("Sushi"))) {
         visualHtml = `
           <div class="grid grid-cols-2 gap-2 mt-4">
             <div class="h-32 rounded-lg bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1611143669185-af224c5e3252?auto=format&fit=crop&w=400&q=80')"></div>
@@ -166,7 +166,7 @@ const TravelComponents = {
                 <span class="material-symbols-outlined text-[10px]">${icon}</span> ${ev.category}
               </span>
             </div>
-            <h3 class="font-headline-sm text-headline-sm mb-2 text-on-surface">${ev.title}</h3>
+            <h3 class="font-headline-sm text-headline-sm mb-2 text-on-surface">${ev.title || 'Activity'}</h3>
             <p class="text-on-surface-variant text-body-md leading-relaxed">${ev.desc || ev.description || ''}</p>
             <div class="flex justify-between items-center mt-4 pt-3 border-t border-outline-variant/10 text-xs font-data-mono text-on-surface-variant">
               <span>🕒 Duration: ${ev.duration}</span>

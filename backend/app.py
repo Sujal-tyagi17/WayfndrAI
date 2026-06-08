@@ -1,9 +1,13 @@
 from __future__ import annotations
 
+import os
+from pathlib import Path
 from typing import Any, Dict
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .live_orchestrator import chat_modify, platform_snapshot
@@ -11,6 +15,8 @@ from . import google_ai
 from .agents.itinerary_agent import plan_itinerary
 from .mcp import travel_mcp, weather_mcp, maps_mcp
 
+# Resolve project root (one level up from backend/)
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 app = FastAPI(title="WayfndrAI Travel Platform API", version="1.0.0")
 app.add_middleware(
@@ -21,6 +27,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Serve frontend static files (/src/agents.js, /src/styles.css, etc.)
+app.mount("/src", StaticFiles(directory=str(PROJECT_ROOT / "src")), name="src")
+
 
 class PlanRequest(BaseModel):
     destinationQuery: str = Field(default="Tokyo")
@@ -28,6 +37,7 @@ class PlanRequest(BaseModel):
     budget: str = Field(default="Mid-range")
     style: str = Field(default="Cultural")
     durationDays: int = Field(default=5, ge=3, le=7)
+    departureDate: str | None = Field(default=None)
 
 
 class ChatRequest(BaseModel):
@@ -53,7 +63,15 @@ def platform() -> dict[str, Any]:
 @app.post("/plan")
 def plan(request: PlanRequest) -> dict[str, Any]:
     # Use the agents-based orchestrator (free providers) to satisfy frontend requests.
-    return plan_itinerary(request.destinationQuery, request.originQuery, request.budget, request.style, request.durationDays)
+    from .live_orchestrator import itinerary_planning
+    return itinerary_planning(
+        request.destinationQuery,
+        request.originQuery,
+        request.budget,
+        request.style,
+        request.durationDays,
+        request.departureDate
+    )
 
 
 @app.post("/mcp/flight_search")
@@ -81,6 +99,14 @@ def mcp_geocode(payload: dict) -> dict[str, Any]:
     return maps_mcp.geocode(q)
 
 
+@app.post("/mcp/reverse_geocode")
+def mcp_reverse_geocode(payload: dict) -> dict[str, Any]:
+    lat = payload.get("lat")
+    lon = payload.get("lon")
+    return maps_mcp.reverse_geocode(lat, lon)
+
+
+
 @app.post("/mcp/places_nearby")
 def mcp_places_nearby(payload: dict) -> dict[str, Any]:
     lat = payload.get("lat")
@@ -101,3 +127,7 @@ def google_chat(request: GoogleChatRequest) -> dict[str, Any]:
     # from the `GOOGLE_AI_API_KEY` environment variable. Do not store keys in code.
     return google_ai.chat_generate(request.messages, model=request.model)
 
+
+@app.get("/")
+def serve_frontend() -> FileResponse:
+    return FileResponse(str(PROJECT_ROOT / "index.html"))

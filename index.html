@@ -102,7 +102,7 @@
     };
   </script>
   <!-- Custom Overrides Stylesheet -->
-  <link href="src/styles.css" rel="stylesheet"/>
+  <link href="src/styles.css?v=2" rel="stylesheet"/>
 </head>
 <body class="bg-surface-container-lowest text-on-surface font-body-md overflow-x-hidden select-none">
 
@@ -194,14 +194,14 @@
                 <label class="font-label-caps text-[10px] text-on-surface-variant px-1 uppercase opacity-60 font-bold">Flying From</label>
                 <div class="flex items-center gap-3 bg-surface-container-lowest/50 p-4 rounded-lg border border-outline-variant/20">
                   <span class="material-symbols-outlined text-primary text-base">flight_takeoff</span>
-                  <input id="origin-query" class="bg-transparent border-none p-0 focus:ring-0 w-full font-body-md text-on-surface text-sm" type="text" value="San Francisco (SFO)"/>
+                  <input id="origin-query" autocomplete="off" class="bg-transparent border-none p-0 focus:ring-0 w-full font-body-md text-on-surface text-sm" type="text" placeholder="e.g. Delhi, India" value="" required />
                 </div>
               </div>
               <div class="flex flex-col gap-2">
                 <label class="font-label-caps text-[10px] text-on-surface-variant px-1 uppercase opacity-60 font-bold">Flying To</label>
                 <div class="flex items-center gap-3 bg-surface-container-lowest/50 p-4 rounded-lg border border-outline-variant/20">
                   <span class="material-symbols-outlined text-primary text-base">location_on</span>
-                  <input id="destination-query" class="bg-transparent border-none p-0 focus:ring-0 w-full font-body-md text-on-surface text-sm" type="text" placeholder="Tokyo, Japan" value="Tokyo, Japan" />
+                  <input id="destination-query" autocomplete="off" class="bg-transparent border-none p-0 focus:ring-0 w-full font-body-md text-on-surface text-sm" type="text" placeholder="e.g. Chennai, India" value="" required />
                 </div>
               </div>
               <div class="flex flex-col gap-2">
@@ -229,12 +229,18 @@
               </div>
             </div>
             
-            <div class="flex items-center justify-between gap-6 pt-2">
-              <div class="flex items-center gap-2">
-                <label class="font-label-caps text-[10px] text-on-surface-variant px-1 uppercase opacity-60 font-bold">Duration (Days)</label>
-                <input type="number" id="duration" class="bg-surface-container-lowest/50 border border-outline-variant/20 rounded px-3 py-1.5 w-16 text-center text-sm focus:ring-1 focus:ring-primary font-data-mono text-on-surface" min="3" max="7" value="5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 pt-2">
+              <div class="flex flex-wrap items-center gap-6">
+                <div class="flex items-center gap-2">
+                  <label class="font-label-caps text-[10px] text-on-surface-variant px-1 uppercase opacity-60 font-bold">Departure Date</label>
+                  <input type="date" id="departure-date" class="bg-surface-container-lowest/50 border border-outline-variant/20 rounded px-3 py-1.5 text-sm focus:ring-1 focus:ring-primary text-on-surface" required>
+                </div>
+                <div class="flex items-center gap-2">
+                  <label class="font-label-caps text-[10px] text-on-surface-variant px-1 uppercase opacity-60 font-bold">Duration (Days)</label>
+                  <input type="number" id="duration" class="bg-surface-container-lowest/50 border border-outline-variant/20 rounded px-3 py-1.5 w-16 text-center text-sm focus:ring-1 focus:ring-primary font-data-mono text-on-surface" min="3" max="7" value="5">
+                </div>
               </div>
-              <button type="submit" class="flex-grow bg-primary-container text-on-primary-container py-4 rounded-lg font-headline-sm text-base font-bold flex items-center justify-center gap-3 shimmer hover:scale-[1.01] transition-transform shadow-lg">
+              <button type="submit" class="flex-grow md:flex-grow-0 md:w-96 bg-primary-container text-on-primary-container py-4 rounded-lg font-headline-sm text-base font-bold flex items-center justify-center gap-3 shimmer hover:scale-[1.01] transition-transform shadow-lg">
                 Plan My Trip with AI ✦
               </button>
             </div>
@@ -316,89 +322,120 @@
 
     <!-- TAB 2: MY ITINERARIES -->
     <section id="itinerary-tab" class="tab-content hidden select-text">
-      <!-- Top Bar -->
-      <header class="sticky top-0 z-40 bg-surface/85 backdrop-blur-md border-b border-outline-variant/20 h-20 flex justify-between items-center px-margin-desktop">
-        <div>
-          <h2 class="font-headline-md text-headline-sm text-on-surface font-bold" id="itinerary-dest-title">Bali, Indonesia</h2>
-          <p class="text-on-surface-variant text-xs" id="itinerary-dates">June 14–21, 2025</p>
+      <!-- Placeholder when no plan active -->
+      <div id="itinerary-placeholder" class="px-margin-desktop py-20 text-center max-w-xl mx-auto space-y-6">
+        <div class="w-20 h-20 mx-auto rounded-full bg-primary/10 flex items-center justify-center border border-primary/20">
+          <span class="material-symbols-outlined text-primary text-4xl animate-pulse">explore</span>
         </div>
-        <div class="flex items-center gap-4">
-          <div class="flex items-center gap-2 px-4 py-2 bg-tertiary/10 text-tertiary rounded-full border border-tertiary/20">
-            <span class="material-symbols-outlined text-sm">sunny</span>
-            <span class="font-label-caps text-xs font-bold" id="itinerary-weather-tag">☀️ 28–31°C</span>
-          </div>
-          <button class="px-5 py-2 border border-outline-variant text-on-surface rounded-lg hover:bg-surface-container-low transition-colors font-label-caps text-[10px] font-bold" onclick="alert('Exporting PDF...')">
-            EXPORT PDF
-          </button>
-          <button class="relative px-6 py-2 bg-primary-container text-on-primary-container font-bold rounded-lg overflow-hidden coral-glow font-label-caps text-[10px]" onclick="switchTab('chat')">
-            <span class="relative z-10">EDIT WITH AI</span>
-            <div class="absolute inset-0 shimmer"></div>
-          </button>
-        </div>
-      </header>
+        <h3 class="font-display-lg text-2xl text-on-surface font-bold">No active itinerary</h3>
+        <p class="text-on-surface-variant text-sm leading-relaxed">
+          Your travel agents are ready to orchestrate your trip! Head to the <strong>Plan Trip</strong> tab and enter your destination and origin to generate a customized travel itinerary.
+        </p>
+        <button class="bg-primary text-on-primary px-6 py-2.5 rounded-full font-label-caps text-xs font-bold shadow-lg hover:scale-105 transition-transform" onclick="switchTab('plan')">
+          GO TO PLANNER
+        </button>
+      </div>
 
-      <!-- Summary Strips -->
-      <section class="px-margin-desktop py-stack-md flex gap-4 overflow-x-auto no-scrollbar border-b border-outline-variant/10">
-        <div class="flex items-center gap-2 bg-surface-container-high px-4 py-2 rounded-lg border border-outline-variant/30 whitespace-nowrap text-xs">
-          <span class="material-symbols-outlined text-primary text-sm">flight_takeoff</span>
-          <span class="font-label-caps uppercase text-on-surface" id="strip-flight">FLIGHT: EMIRATES / CONFIRMED</span>
-        </div>
-        <div class="flex items-center gap-2 bg-surface-container-high px-4 py-2 rounded-lg border border-outline-variant/30 whitespace-nowrap text-xs">
-          <span class="material-symbols-outlined text-secondary text-sm">hotel</span>
-          <span class="font-label-caps uppercase text-on-surface" id="strip-hotel">HOTEL: MANDAPA RITZ-CARLTON</span>
-        </div>
-        <div class="flex items-center gap-2 bg-surface-container-high px-4 py-2 rounded-lg border border-outline-variant/30 whitespace-nowrap text-xs">
-          <span class="material-symbols-outlined text-tertiary text-sm">cloud</span>
-          <span class="font-label-caps uppercase text-on-surface" id="strip-weather">WEATHER: TROPICAL / CLEAR</span>
-        </div>
-        <div class="flex items-center gap-2 bg-surface-container-high px-4 py-2 rounded-lg border border-outline-variant/30 whitespace-nowrap text-xs">
-          <span class="material-symbols-outlined text-primary text-sm">payments</span>
-          <span class="font-label-caps uppercase text-on-surface font-bold text-primary" id="strip-cost">TOTAL EST: ₹4,16,500</span>
-        </div>
-      </section>
+      <!-- Real itinerary contents -->
+      <div id="itinerary-content" class="hidden">
+        <!-- Top Bar -->
+        <header class="sticky top-0 z-40 bg-surface/85 backdrop-blur-md border-b border-outline-variant/20 h-20 flex justify-between items-center px-margin-desktop">
+          <div>
+            <h2 class="font-headline-md text-headline-sm text-on-surface font-bold" id="itinerary-dest-title">Bali, Indonesia</h2>
+            <p class="text-on-surface-variant text-xs" id="itinerary-dates">June 14–21, 2025</p>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="flex items-center gap-2 px-4 py-2 bg-tertiary/10 text-tertiary rounded-full border border-tertiary/20">
+              <span class="material-symbols-outlined text-sm">sunny</span>
+              <span class="font-label-caps text-xs font-bold" id="itinerary-weather-tag">☀️ 28–31°C</span>
+            </div>
+            <button class="px-5 py-2 border border-outline-variant text-on-surface rounded-lg hover:bg-surface-container-low transition-colors font-label-caps text-[10px] font-bold" onclick="alert('Exporting PDF...')">
+              EXPORT PDF
+            </button>
+            <button class="relative px-6 py-2 bg-primary-container text-on-primary-container font-bold rounded-lg overflow-hidden coral-glow font-label-caps text-[10px]" onclick="switchTab('chat')">
+              <span class="relative z-10">EDIT WITH AI</span>
+              <div class="absolute inset-0 shimmer"></div>
+            </button>
+          </div>
+        </header>
 
-      <!-- 2-Column Grid -->
-      <div class="px-margin-desktop grid grid-cols-12 gap-gutter py-stack-lg">
-        <!-- Left Column: Timeline switcher & Day activities -->
-        <div class="col-span-12 lg:col-span-8 space-y-6">
-          <div class="flex items-center gap-3 border-b border-outline-variant/20 pb-2" id="day-tabs-bar">
-            <!-- Day tabs dynamically injected -->
+        <!-- Summary Strips -->
+        <section class="px-margin-desktop py-stack-md flex gap-4 overflow-x-auto no-scrollbar border-b border-outline-variant/10">
+          <div class="flex items-center gap-2 bg-surface-container-high px-4 py-2 rounded-lg border border-outline-variant/30 whitespace-nowrap text-xs">
+            <span class="material-symbols-outlined text-primary text-sm">flight_takeoff</span>
+            <span class="font-label-caps uppercase text-on-surface" id="strip-flight">FLIGHT: EMIRATES / CONFIRMED</span>
           </div>
-          <div id="itinerary-pane">
-            <!-- Injected by components.js -->
+          <div class="flex items-center gap-2 bg-surface-container-high px-4 py-2 rounded-lg border border-outline-variant/30 whitespace-nowrap text-xs">
+            <span class="material-symbols-outlined text-secondary text-sm">hotel</span>
+            <span class="font-label-caps uppercase text-on-surface" id="strip-hotel">HOTEL: MANDAPA RITZ-CARLTON</span>
           </div>
+          <div class="flex items-center gap-2 bg-surface-container-high px-4 py-2 rounded-lg border border-outline-variant/30 whitespace-nowrap text-xs">
+            <span class="material-symbols-outlined text-tertiary text-sm">cloud</span>
+            <span class="font-label-caps uppercase text-on-surface" id="strip-weather">WEATHER: TROPICAL / CLEAR</span>
+          </div>
+          <div class="flex items-center gap-2 bg-surface-container-high px-4 py-2 rounded-lg border border-outline-variant/30 whitespace-nowrap text-xs">
+            <span class="material-symbols-outlined text-primary text-sm">payments</span>
+            <span class="font-label-caps uppercase text-on-surface font-bold text-primary" id="strip-cost">TOTAL EST: ₹4,16,500</span>
+          </div>
+        </section>
+
+        <!-- 2-Column Grid -->
+        <div class="px-margin-desktop grid grid-cols-12 gap-gutter py-stack-lg">
+          <!-- Left Column: Timeline switcher & Day activities -->
+          <div class="col-span-12 lg:col-span-8 space-y-6">
+            <div class="flex items-center gap-3 border-b border-outline-variant/20 pb-2" id="day-tabs-bar">
+              <!-- Day tabs dynamically injected -->
+            </div>
+            <div id="itinerary-pane">
+              <!-- Injected by components.js -->
+            </div>
+          </div>
+          
+          <!-- Right Column: Flight, Hotel & Weather details widgets -->
+          <aside class="col-span-12 lg:col-span-4 space-y-6">
+            <!-- Flight detail card -->
+            <div id="itinerary-flight-card"></div>
+            <!-- Hotel detail card -->
+            <div id="itinerary-hotel-card"></div>
+            <!-- Weather forecast widget -->
+            <div class="bg-surface-container rounded-xl border border-outline-variant/30 p-6" id="itinerary-weather-pane"></div>
+          </aside>
         </div>
-        
-        <!-- Right Column: Flight, Hotel & Weather details widgets -->
-        <aside class="col-span-12 lg:col-span-4 space-y-6">
-          <!-- Flight detail card -->
-          <div id="itinerary-flight-card"></div>
-          <!-- Hotel detail card -->
-          <div id="itinerary-hotel-card"></div>
-          <!-- Weather forecast widget -->
-          <div class="bg-surface-container rounded-xl border border-outline-variant/30 p-6" id="itinerary-weather-pane"></div>
-        </aside>
       </div>
     </section>
 
     <!-- TAB 3: EXPENSE DASHBOARD -->
     <section id="expenses-tab" class="tab-content hidden select-text">
-      <!-- Top Bar -->
-      <header class="flex justify-between items-center w-full px-margin-desktop h-20 bg-surface/85 backdrop-blur-md border-b border-outline-variant/20 sticky top-0 z-40">
-        <div class="flex items-center gap-6">
-          <h1 class="font-display-lg text-headline-sm font-bold text-on-surface leading-none" id="expense-dest-title">Bali Trip Expenses</h1>
-          <p class="text-on-surface-variant text-xs hidden md:block">Real-time expenditure analyzer</p>
+      <!-- Placeholder when no plan active -->
+      <div id="expenses-placeholder" class="px-margin-desktop py-20 text-center max-w-xl mx-auto space-y-6">
+        <div class="w-20 h-20 mx-auto rounded-full bg-secondary/10 flex items-center justify-center border border-secondary/20">
+          <span class="material-symbols-outlined text-secondary text-4xl animate-pulse">payments</span>
         </div>
-        <div class="flex items-center gap-4">
-          <div class="relative group">
-            <input class="bg-surface-container border-none rounded-full px-5 py-2 text-xs w-64 focus:ring-2 focus:ring-primary/50 transition-all outline-none font-body-sm text-on-surface" placeholder="Search expenses..." type="text"/>
-            <span class="material-symbols-outlined absolute right-3 top-2 text-on-surface-variant text-sm">search</span>
-          </div>
-        </div>
-      </header>
+        <h3 class="font-display-lg text-2xl text-on-surface font-bold">No expense data</h3>
+        <p class="text-on-surface-variant text-sm leading-relaxed">
+          Once your trip is generated, you will see a detailed, interactive budget breakdown and expenditure intelligence dashboard right here.
+        </p>
+      </div>
 
-      <div class="px-margin-desktop py-stack-lg max-w-container-max mx-auto" id="expenses-pane">
-        <!-- Injected by components.js -->
+      <!-- Real expense contents -->
+      <div id="expenses-content" class="hidden">
+        <!-- Top Bar -->
+        <header class="flex justify-between items-center w-full px-margin-desktop h-20 bg-surface/85 backdrop-blur-md border-b border-outline-variant/20 sticky top-0 z-40">
+          <div class="flex items-center gap-6">
+            <h1 class="font-display-lg text-headline-sm font-bold text-on-surface leading-none" id="expense-dest-title">Bali Trip Expenses</h1>
+            <p class="text-on-surface-variant text-xs hidden md:block">Real-time expenditure analyzer</p>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="relative group">
+              <input class="bg-surface-container border-none rounded-full px-5 py-2 text-xs w-64 focus:ring-2 focus:ring-primary/50 transition-all outline-none font-body-sm text-on-surface" placeholder="Search expenses..." type="text"/>
+              <span class="material-symbols-outlined absolute right-3 top-2 text-on-surface-variant text-sm">search</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="px-margin-desktop py-stack-lg max-w-container-max mx-auto" id="expenses-pane">
+          <!-- Injected by components.js -->
+        </div>
       </div>
     </section>
 
@@ -428,7 +465,7 @@
                     <span class="font-bold text-base text-on-surface" id="chat-active-dest">Bali, ID</span>
                     <span class="text-[9px] bg-primary/20 text-primary px-2 py-0.5 rounded-full font-bold">ACTIVE</span>
                   </div>
-                  <span class="text-xs text-on-surface-variant">Aug 14 - Aug 21, 2025</span>
+                  <span class="text-xs text-on-surface-variant" id="chat-active-dates">Aug 14 - Aug 21, 2025</span>
                 </div>
               </div>
             </div>

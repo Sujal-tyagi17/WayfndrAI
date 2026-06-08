@@ -42,6 +42,14 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   updateKeyStatus();
 
+  // Initialize departure date input to tomorrow's date
+  const departureDateInput = document.getElementById("departure-date");
+  if (departureDateInput) {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    departureDateInput.value = tomorrow.toISOString().split("T")[0];
+  }
+
   // Settings Save Handler
   if (saveKeyBtn) {
     saveKeyBtn.addEventListener("click", () => {
@@ -198,6 +206,17 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!plan) return;
     currentPlan = plan;
 
+    // Hide placeholders and show actual content containers
+    const itineraryPlaceholder = document.getElementById("itinerary-placeholder");
+    const itineraryContent = document.getElementById("itinerary-content");
+    const expensesPlaceholder = document.getElementById("expenses-placeholder");
+    const expensesContent = document.getElementById("expenses-content");
+
+    if (itineraryPlaceholder) itineraryPlaceholder.classList.add("hidden");
+    if (itineraryContent) itineraryContent.classList.remove("hidden");
+    if (expensesPlaceholder) expensesPlaceholder.classList.add("hidden");
+    if (expensesContent) expensesContent.classList.remove("hidden");
+
     // 1. Update Global Header & Summary Strips
     updateSummaryStrips(plan);
 
@@ -224,12 +243,22 @@ document.addEventListener("DOMContentLoaded", () => {
   // Update Summary Strips & Titles
   function updateSummaryStrips(plan) {
     document.getElementById("itinerary-dest-title").textContent = `${plan.destination.name}, ${plan.destination.country}`;
-    document.getElementById("itinerary-dates").textContent = `Estimated Duration: ${plan.searchConfig.durationDays} Days (${plan.searchConfig.style})`;
+    
+    // Format dates range if available
+    const itinerary = plan.itinerary || [];
+    if (itinerary.length > 0 && itinerary[0].dateFull) {
+      const startD = itinerary[0].dateFull;
+      const endD = itinerary[itinerary.length - 1].dateFull;
+      document.getElementById("itinerary-dates").textContent = `${startD} – ${endD} (${plan.searchConfig.durationDays} Days, ${plan.searchConfig.style})`;
+    } else {
+      document.getElementById("itinerary-dates").textContent = `Estimated Duration: ${plan.searchConfig.durationDays} Days (${plan.searchConfig.style})`;
+    }
+    
     document.getElementById("itinerary-weather-tag").textContent = `${plan.weather.icon} ${plan.weather.temp}`;
 
-    document.getElementById("strip-flight").innerHTML = `FLIGHT: ${plan.selectedFlight.carrier.toUpperCase()} / ${plan.selectedFlight.type.toUpperCase()}`;
-    document.getElementById("strip-hotel").innerHTML = `HOTEL: ${plan.selectedHotel.name.toUpperCase()} / ${plan.selectedHotel.type.toUpperCase()}`;
-    document.getElementById("strip-weather").innerHTML = `WEATHER: ${plan.weather.condition.toUpperCase()} / ${plan.weather.temp}`;
+    document.getElementById("strip-flight").innerHTML = `FLIGHT: ${(plan.selectedFlight.carrier || 'Estimate').toUpperCase()} / ${(plan.selectedFlight.type || 'Economy').toUpperCase()}`;
+    document.getElementById("strip-hotel").innerHTML = `HOTEL: ${(plan.selectedHotel.name || 'Hotel').toUpperCase()} / ${(plan.selectedHotel.type || 'Standard').toUpperCase()}`;
+    document.getElementById("strip-weather").innerHTML = `WEATHER: ${(plan.weather.condition || plan.weather.icon || 'Clear').toUpperCase()} / ${plan.weather.temp}`;
     document.getElementById("strip-cost").innerHTML = `TOTAL EST: ₹${plan.expenses.total.toLocaleString()}`;
 
     // Expense Tab Title
@@ -239,6 +268,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const chatActiveTitle = document.getElementById("chat-active-dest");
     if (chatActiveTitle) {
       chatActiveTitle.textContent = `${plan.destination.name}, ${plan.destination.country}`;
+    }
+    const chatActiveDates = document.getElementById("chat-active-dates");
+    if (chatActiveDates) {
+      if (itinerary.length > 0 && itinerary[0].dateLabel) {
+        const startL = itinerary[0].dateLabel;
+        const endL = itinerary[itinerary.length - 1].dateLabel;
+        chatActiveDates.textContent = `${startL} – ${endL} (${plan.searchConfig.durationDays} Days)`;
+      } else {
+        chatActiveDates.textContent = `${plan.searchConfig.durationDays} Days (${plan.searchConfig.style})`;
+      }
     }
   }
 
@@ -318,7 +357,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const activeClass = isActive 
           ? "bg-primary/10 border-b-2 border-primary text-primary font-bold" 
           : "text-on-surface-variant hover:text-on-surface transition-colors";
-        return `<button class="day-tab-btn px-6 py-3 text-xs font-bold tracking-wider font-label-caps uppercase ${activeClass}" data-index="${idx}">Day ${day.day}</button>`;
+        return `
+          <button class="day-tab-btn px-6 py-2.5 text-xs font-bold tracking-wider font-label-caps uppercase text-center leading-tight ${activeClass}" data-index="${idx}">
+            Day ${day.day}
+            ${day.dateLabel ? `<br><span class="text-[9px] font-normal opacity-70 tracking-normal normal-case">${day.dateLabel}</span>` : ''}
+          </button>
+        `;
       }).join("");
 
       // Bind click on Day buttons
@@ -426,7 +470,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Orchestrate agent planning process
-  async function generateTravelPlan(destQuery, originQuery, budget, style, duration) {
+  async function generateTravelPlan(destQuery, originQuery, budget, style, duration, departureDate = null) {
     // Open A2A logs panel
     if (agentLogDrawer) {
       agentLogDrawer.open = true;
@@ -441,7 +485,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Trigger planner agent workflow
     try {
-      const plan = await window.TravelAgents.ItineraryAgent(destQuery, originQuery, budget, style, duration);
+      const plan = await window.TravelAgents.ItineraryAgent(destQuery, originQuery, budget, style, duration, departureDate);
       if (plan) {
         renderPlan(plan);
         // Switch view tab
@@ -457,13 +501,20 @@ document.addEventListener("DOMContentLoaded", () => {
   if (plannerForm) {
     plannerForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const destination = destinationQueryInput?.value.trim() || "Tokyo, Japan";
-      const origin = originQueryInput?.value.trim() || "San Francisco, USA";
+      const destination = destinationQueryInput?.value.trim();
+      const origin = originQueryInput?.value.trim();
+      
+      if (!destination || !origin) {
+        alert("Please enter both origin and destination cities.");
+        return;
+      }
+      
       const budget = document.getElementById("budget").value;
       const style = document.getElementById("style").value;
       const duration = parseInt(document.getElementById("duration").value, 10);
+      const departureDate = document.getElementById("departure-date")?.value || null;
       
-      generateTravelPlan(destination, origin, budget, style, duration);
+      generateTravelPlan(destination, origin, budget, style, duration, departureDate);
     });
   }
 
@@ -548,7 +599,7 @@ document.addEventListener("DOMContentLoaded", () => {
           appendChatMessage("agent", `Trip adjustments applied successfully! I negotiated the flight paths and resort stays for **${updatedPlan.destination.name}**. Total budget is now adjusted to **₹${updatedPlan.expenses.total.toLocaleString()}**.`);
           triggerConfetti();
         } else {
-          appendChatMessage("agent", "I received your request, but wasn't able to match it to a modification rule. You can ask me to make it **cheaper** (Economy), **upgrade** (Luxury), or change the theme style to **adventure**, **cultural**, or **relaxed**!");
+          appendChatMessage("agent", "I received your request, but wasn't able to match it to an agent action. You can ask me to change the destination (e.g. 'go to Rome' or 'change destination to Tokyo'), change the budget ('make it cheaper' or 'upgrade to luxury'), or change the theme style ('adventure style', 'cultural style', etc.)!");
         }
       } catch(err) {
         if (typing) {
@@ -659,7 +710,11 @@ document.addEventListener("DOMContentLoaded", () => {
     animate();
   }
 
-  // Pre-load default Bali plan on first load
+  // Initialize platform control plane
   renderPlatformControl();
-  generateTravelPlan(destinationQueryInput?.value.trim() || "Tokyo, Japan", originQueryInput?.value.trim() || "San Francisco, USA", "Mid-range", "Cultural", 5);
+  
+  if (originQueryInput) {
+    originQueryInput.placeholder = "e.g. Delhi, India";
+    originQueryInput.value = "";
+  }
 });

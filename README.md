@@ -9,22 +9,22 @@ An AI-powered multi-agent travel planning platform. WayfndrAI coordinates specia
 ### Compliance Dashboard & Trip Planner
 Real-time AI orchestration pipeline, agent status monitoring, and one-click trip generation.
 
-<!-- ![WayfndrAI Dashboard](screenshots/dashboard.png) -->
+![WayfndrAI Dashboard](screenshots/dashboard.png)
 
 ### Day-by-Day Itinerary Timeline
 Vertical timeline with interactive day tabs, flight & hotel selection cards, and weather forecasts.
 
-<!-- ![Itinerary View](screenshots/itinerary.png) -->
+![Itinerary View](screenshots/itinerary.png)
 
 ### AI Travel Chat Assistant
 Conversational interface to modify trips — change budget, style, destination, or duration with natural language.
 
-<!-- ![Chat Assistant](screenshots/chat.png) -->
+![Chat Assistant](screenshots/chat.png)
 
 ### Expense Intelligence Dashboard
 SVG donut charts, spending breakdown, transaction logs, and AI-powered budgeting tips.
 
-<!-- ![Expense Dashboard](screenshots/expenses.png) -->
+![Expense Dashboard](screenshots/expenses.png) 
 
 ---
 
@@ -80,7 +80,7 @@ FLIGHT_BASE_USD=50.0
 ```
 > **Note:** The app works fully without any API keys — all core features use free, open APIs.
 
-### 3. Run the Backend Server
+### 3. Run the Server
 ```bash
 # Create and activate virtual environment
 python -m venv .venv
@@ -93,15 +93,9 @@ pip install -r backend/requirements.txt
 # Start the server
 uvicorn backend.app:app --reload --host 127.0.0.1 --port 8000
 ```
-The API server will run at `http://127.0.0.1:8000`.
 
-### 4. Run the Frontend Dev Server
-```bash
-# In a new terminal
-npm install
-npm run dev
-```
-Open `http://localhost:3000` in your browser.
+### 4. Open the App
+Visit **http://127.0.0.1:8000** — the app auto-generates a default Tokyo travel plan on load.
 
 ---
 

@@ -1,5 +1,6 @@
 from typing import Dict, Any, List
 import json
+import re
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
 from urllib.error import URLError, HTTPError
@@ -27,25 +28,47 @@ def _http_get(url: str, headers: Dict[str, str] | None = None, timeout: int = 15
 
 @cached(ttl=60 * 60)
 def geocode(query: str) -> Dict[str, Any]:
-    params = {"q": query, "format": "json", "limit": 1}
+    cleaned = re.sub(r'[\(\[\{].*?[\)\]\}]', '', query)
+    cleaned = re.sub(r'\b[A-Z]{3}\b', '', cleaned)
+    cleaned = cleaned.strip()
+
+    params = {"q": cleaned, "format": "json", "limit": 1, "accept-language": "en", "namedetails": 1}
     url = f"{NOMINATIM_BASE}/search?{urlencode(params)}"
-    headers = {"User-Agent": USER_AGENT}
+    headers = {"User-Agent": USER_AGENT, "Accept-Language": "en"}
     resp = _http_get(url, headers)
     if not resp or isinstance(resp, dict) and resp.get("error"):
         return {"provider": "nominatim", "name": query, "lat": None, "lon": None, "warning": resp}
     item = resp[0]
-    return {"provider": "nominatim", "name": item.get("display_name"), "lat": float(item.get("lat")), "lon": float(item.get("lon")), "raw": item}
+    namedetails = item.get("namedetails", {}) or {}
+    english_name = (
+        namedetails.get("name:en") or
+        namedetails.get("int_name") or
+        namedetails.get("alt_name:en") or
+        namedetails.get("official_name:en") or
+        namedetails.get("short_name:en") or
+        item.get("name")
+    )
+    return {"provider": "nominatim", "name": english_name or item.get("display_name"), "lat": float(item.get("lat")), "lon": float(item.get("lon")), "raw": item}
 
 
 @cached(ttl=60 * 60)
 def reverse_geocode(lat: float, lon: float) -> Dict[str, Any]:
-    params = {"lat": lat, "lon": lon, "format": "json"}
+    params = {"lat": lat, "lon": lon, "format": "json", "accept-language": "en", "namedetails": 1}
     url = f"{NOMINATIM_BASE}/reverse?{urlencode(params)}"
-    headers = {"User-Agent": USER_AGENT}
+    headers = {"User-Agent": USER_AGENT, "Accept-Language": "en"}
     resp = _http_get(url, headers)
     if not resp or resp.get("error"):
         return {"provider": "nominatim", "name": None, "warning": resp}
-    return {"provider": "nominatim", "name": resp.get("display_name"), "raw": resp}
+    namedetails = resp.get("namedetails", {}) or {}
+    english_name = (
+        namedetails.get("name:en") or
+        namedetails.get("int_name") or
+        namedetails.get("alt_name:en") or
+        namedetails.get("official_name:en") or
+        namedetails.get("short_name:en") or
+        resp.get("name")
+    )
+    return {"provider": "nominatim", "name": english_name or resp.get("display_name"), "raw": resp}
 
 
 @cached(ttl=60 * 10)
@@ -63,6 +86,17 @@ def places_nearby(lat: float, lon: float, place_type: str = "tourism=attraction"
     for el in elements:
         lat0 = el.get("lat") or (el.get("center") or {}).get("lat")
         lon0 = el.get("lon") or (el.get("center") or {}).get("lon")
-        name = el.get("tags", {}).get("name")
-        places.append({"id": el.get("id"), "type": el.get("type"), "name": name, "lat": lat0, "lon": lon0, "tags": el.get("tags", {})})
+        tags = el.get("tags", {})
+        name = (
+            tags.get("name:en") or
+            tags.get("int_name") or
+            tags.get("alt_name:en") or
+            tags.get("official_name:en") or
+            tags.get("short_name:en") or
+            tags.get("name") or
+            tags.get("brand") or
+            tags.get("operator") or
+            "Unnamed location"
+        )
+        places.append({"id": el.get("id"), "type": el.get("type"), "name": name, "lat": lat0, "lon": lon0, "tags": tags})
     return {"provider": "overpass", "places": places}
