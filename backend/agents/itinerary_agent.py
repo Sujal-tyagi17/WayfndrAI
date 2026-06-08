@@ -1,0 +1,106 @@
+from typing import Dict, Any, List
+from ..mcp import maps_mcp
+from ..agents import flight_agent, hotel_agent, weather_agent
+from ..mcp import travel_mcp
+import math
+from datetime import datetime, timedelta
+
+
+def _pick_country_from_display(display_name: str | None) -> str:
+    if not display_name:
+        return ""
+    parts = [p.strip() for p in display_name.split(",")]
+    return parts[-1] if parts else ""
+
+
+def plan_itinerary(destination_query: str, origin_query: str, budget: str = "mid", style: str = "general", duration_days: int = 3) -> Dict[str, Any]:
+    """Orchestrator that coordinates flights, hotels and weather to build a basic itinerary.
+
+    Currently a stubbed workflow that demonstrates the A2A flow. Replace MCP calls
+    with live provider integrations as needed.
+    """
+    dest = maps_mcp.geocode(destination_query)
+    origin = maps_mcp.geocode(origin_query)
+
+    # Use today's date as baseline for estimates
+    depart_date = (datetime.utcnow() + timedelta(days=14)).date().isoformat()
+    end_date = (datetime.utcnow() + timedelta(days=14 + duration_days - 1)).date().isoformat()
+
+    # Flight options (estimator)
+    flights_resp = flight_agent.search_flights(origin, dest, depart_date, None)
+    flight_options = []
+    if flights_resp and isinstance(flights_resp, dict):
+        for opt in flights_resp.get("options", []):
+            flight_options.append({
+                "id": opt.get("id"),
+                "carrier": opt.get("provider", "estimator").upper(),
+                "type": "economy",
+                "price": opt.get("price"),
+                "currency": opt.get("currency", "USD"),
+                "legs": opt.get("legs", []),
+            })
+
+    selected_flight = flight_options[0] if flight_options else {"id": "none", "carrier": "N/A", "price": 0}
+
+    # Hotels
+    hotels_resp = hotel_agent.search_hotels(dest, depart_date, end_date)
+    hotels = []
+    if hotels_resp and isinstance(hotels_resp, dict):
+        for h in hotels_resp.get("hotels", []):
+            price = h.get("approx_price_per_night") or 120
+            hotels.append({"id": h.get("id"), "name": h.get("name"), "lat": h.get("lat"), "lon": h.get("lon"), "price": price})
+    selected_hotel = hotels[0] if hotels else {"id": "none", "name": "No hotel found", "price": 0}
+
+    # Weather
+    weather_resp = weather_agent.get_weather_for_trip(dest.get("lat") or 0, dest.get("lon") or 0, depart_date, end_date)
+    forecast = weather_resp.get("forecast") if isinstance(weather_resp, dict) else []
+    primary_weather = {}
+    if forecast:
+        primary_weather = {"icon": "☀️", "temp": f"{forecast[0].get('temp_max')}/{forecast[0].get('temp_min')}", "forecast": forecast}
+    else:
+        primary_weather = {"icon": "❓", "temp": "N/A", "forecast": []}
+
+    # Activities via places_nearby
+    places = maps_mcp.places_nearby(dest.get("lat") or 0, dest.get("lon") or 0, place_type="tourism=attraction", radius_m=3000)
+    activities = places.get("places", [])[: max(5, duration_days * 2)] if isinstance(places, dict) else []
+
+    # Build day-by-day itinerary
+    itinerary: List[Dict[str, Any]] = []
+    start = datetime.fromisoformat(depart_date).date()
+    for d in range(duration_days):
+        day_date = (start + timedelta(days=d)).isoformat()
+        # pick up to 2 activities per day
+        act_slice = activities[d * 2:(d * 2) + 2]
+        acts = []
+        for idx, a in enumerate(act_slice):
+            acts.append({
+                "time": f"0{9+idx}:00",
+                "title": a.get("name") or a.get("tags", {}).get("name") or "Attraction",
+                "description": a.get("tags", {}).get("tourism", ""),
+                "lat": a.get("lat"),
+                "lon": a.get("lon"),
+            })
+        itinerary.append({"day": d + 1, "date": day_date, "activities": acts})
+
+    # Expenses
+    flight_cost = selected_flight.get("price") or 0
+    hotel_cost = (selected_hotel.get("price") or 0) * duration_days
+    activities_cost = len(activities) * 15
+    food_cost = duration_days * 30
+    total = round(flight_cost + hotel_cost + activities_cost + food_cost, 2)
+
+    plan = {
+        "destination": {"name": dest.get("name"), "country": _pick_country_from_display(dest.get("raw", {}).get("display_name") if isinstance(dest.get("raw"), dict) else dest.get("name")), "lat": dest.get("lat"), "lon": dest.get("lon")},
+        "origin": {"name": origin.get("name"), "lat": origin.get("lat"), "lon": origin.get("lon")},
+        "searchConfig": {"durationDays": duration_days, "style": style, "budget": budget},
+        "flights": flight_options,
+        "selectedFlight": selected_flight,
+        "hotels": hotels,
+        "selectedHotel": selected_hotel,
+        "weather": primary_weather,
+        "itinerary": itinerary,
+        "expenses": {"flight": flight_cost, "hotel": hotel_cost, "activities": activities_cost, "food": food_cost, "total": total},
+        "note": "Generated by Python MCPs (Nominatim, Overpass, Open-Meteo)",
+    }
+
+    return plan

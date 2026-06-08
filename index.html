@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>WayfndrAI | Luxury AI Travel Planner</title>
+  <!-- Tailwind Play CDN -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <!-- Custom Wayfindr Tailwind Configuration -->
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "inverse-primary": "#ae2f34",
+            "secondary-container": "#c68315",
+            "inverse-on-surface": "#32302d",
+            "on-secondary-fixed-variant": "#643f00",
+            "on-error": "#690005",
+            "surface-container-high": "#2b2a27",
+            "background": "#141311",
+            "inverse-surface": "#e6e2dd",
+            "on-primary-fixed": "#410006",
+            "surface-dim": "#141311",
+            "tertiary": "#5dd9d0",
+            "outline": "#a78a88",
+            "on-background": "#e6e2dd",
+            "on-primary-fixed-variant": "#8c1520",
+            "surface-bright": "#3b3936",
+            "primary-container": "#ff6b6b",
+            "error-container": "#93000a",
+            "tertiary-fixed-dim": "#5dd9d0",
+            "primary": "#ffb3b0",
+            "on-tertiary-fixed": "#00201e",
+            "surface-container-highest": "#363531",
+            "outline-variant": "#584140",
+            "surface-container-low": "#1d1b19",
+            "on-tertiary": "#003734",
+            "on-tertiary-fixed-variant": "#00504c",
+            "secondary-fixed": "#ffddb6",
+            "on-primary": "#68000f",
+            "surface-tint": "#ffb3b0",
+            "surface-container": "#211f1d",
+            "tertiary-container": "#1eada5",
+            "tertiary-fixed": "#7cf6ec",
+            "on-primary-container": "#6d0010",
+            "on-surface": "#e6e2dd",
+            "secondary": "#ffb95a",
+            "secondary-fixed-dim": "#ffb95a",
+            "error": "#ffb4ab",
+            "surface": "#141311",
+            "on-error-container": "#ffdad6",
+            "on-secondary-container": "#3d2400",
+            "on-secondary-fixed": "#2a1800",
+            "surface-variant": "#363531",
+            "on-surface-variant": "#e0bfbd",
+            "on-tertiary-container": "#003a37",
+            "primary-fixed-dim": "#ffb3b0",
+            "primary-fixed": "#ffdad8",
+            "surface-container-lowest": "#0f0e0c",
+            "on-secondary": "#462a00"
+          },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "margin-mobile": "16px",
+            "margin-desktop": "48px",
+            "container-max": "1440px",
+            "gutter": "24px",
+            "stack-sm": "8px",
+            "sidebar-width": "240px",
+            "stack-lg": "32px",
+            "stack-md": "16px"
+          },
+          fontFamily: {
+            "body-lg": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "display-lg": ["Playfair Display"],
+            "label-caps": ["Space Mono"],
+            "headline-md": ["Playfair Display"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "data-mono": ["Space Mono"],
+            "headline-sm": ["Playfair Display"]
+          },
+          fontSize: {
+            "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+            "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+            "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+            "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700"}],
+            "headline-md": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+            "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+            "data-mono": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+            "headline-sm": ["24px", {"lineHeight": "32px", "fontWeight": "600"}]
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Custom Overrides Stylesheet -->
+  <link href="src/styles.css" rel="stylesheet"/>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md overflow-x-hidden select-none">
+
+  <!-- Left Sidebar Navigation Panel -->
+  <aside class="fixed left-0 top-0 h-full w-[240px] bg-surface-container-lowest border-r border-outline-variant/30 flex flex-col py-stack-lg px-stack-md z-50">
+    <div class="flex items-center gap-2 mb-10 px-2">
+      <!-- Icon representation of logo -->
+      <span class="material-symbols-outlined text-primary text-3xl font-bold animate-pulse">explore</span>
+      <div>
+        <div class="font-headline-sm text-lg font-bold text-on-surface font-display-lg leading-none">WayfndrAI</div>
+        <p class="text-on-surface-variant text-[9px] font-label-caps tracking-widest opacity-50">v1.0.4</p>
+      </div>
+    </div>
+    
+    <!-- Tab Link Buttons -->
+    <nav class="flex-grow space-y-2" id="sidebar-nav">
+      <button class="nav-btn active flex items-center gap-3 px-4 py-3 rounded-lg text-primary font-bold border-l-2 border-primary bg-primary/10 shadow-[0_0_24px_rgba(255,107,107,0.12)] transition-all duration-300 w-full text-left" data-tab="plan">
+        <span class="material-symbols-outlined">explore</span>
+        <span class="font-label-caps text-xs">PLAN TRIP</span>
+      </button>
+      <button class="nav-btn flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant font-medium hover:text-primary hover:bg-surface-container-low transition-all duration-300 w-full text-left" data-tab="itinerary">
+        <span class="material-symbols-outlined">map</span>
+        <span class="font-label-caps text-xs">MY ITINERARIES</span>
+      </button>
+      <button class="nav-btn flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant font-medium hover:text-primary hover:bg-surface-container-low transition-all duration-300 w-full text-left" data-tab="expenses">
+        <span class="material-symbols-outlined">payments</span>
+        <span class="font-label-caps text-xs">EXPENSE DASHBOARD</span>
+      </button>
+      <button class="nav-btn flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant font-medium hover:text-primary hover:bg-surface-container-low transition-all duration-300 w-full text-left" data-tab="chat">
+        <span class="material-symbols-outlined">smart_toy</span>
+        <span class="font-label-caps text-xs">TRAVEL ASSISTANT</span>
+      </button>
+      <button class="nav-btn flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant font-medium hover:text-primary hover:bg-surface-container-low transition-all duration-300 w-full text-left" data-tab="settings">
+        <span class="material-symbols-outlined">settings</span>
+        <span class="font-label-caps text-xs">SETTINGS</span>
+      </button>
+    </nav>
+
+    <!-- Bottom Sidebar Section -->
+    <div class="mt-auto space-y-4">
+      <div class="flex items-center gap-3 px-4 py-3 bg-surface-container-low rounded-lg border border-outline-variant/10">
+        <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">verified</span>
+        <span class="font-label-caps text-xs text-on-surface">EXPLORER PLAN</span>
+      </div>
+      <div class="flex items-center gap-3 px-4 py-3 bg-primary/5 rounded-lg border border-primary/10">
+        <div class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container font-bold text-xs font-display-lg">AR</div>
+        <span class="font-label-caps text-xs text-on-surface font-semibold">ALEX RIVERA</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right Content Area -->
+  <main class="ml-[240px] min-h-screen pb-20">
+
+    <!-- TAB 1: PLAN TRIP -->
+    <section id="plan-tab" class="tab-content block">
+      <!-- Top Bar -->
+      <header class="flex justify-between items-center w-full px-margin-desktop h-20 bg-surface/85 backdrop-blur-md border-b border-outline-variant/20 sticky top-0 z-40">
+        <div class="flex items-center gap-6">
+          <h1 class="font-display-lg text-headline-sm font-bold text-on-surface leading-none">WayfindrAI</h1>
+          <div class="hidden md:flex gap-4">
+            <a class="text-on-surface-variant hover:text-primary transition-colors font-label-caps text-[10px] tracking-wider" href="#">TRIPS</a>
+            <a class="text-on-surface-variant hover:text-primary transition-colors font-label-caps text-[10px] tracking-wider" href="#">DISCOVER</a>
+          </div>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="relative group">
+            <input class="bg-surface-container border-none rounded-full px-5 py-2 text-xs w-64 focus:ring-2 focus:ring-primary/50 transition-all outline-none font-body-sm text-on-surface" placeholder="Search destinations..." type="text"/>
+            <span class="material-symbols-outlined absolute right-3 top-2 text-on-surface-variant text-sm">search</span>
+          </div>
+          <button class="shimmer bg-primary-container text-on-primary-container px-6 py-2 rounded-full font-label-caps text-[10px] font-bold hover:scale-105 transition-transform" onclick="switchTab('plan')">
+            NEW PLAN
+          </button>
+        </div>
+      </header>
+
+      <div class="px-margin-desktop py-stack-lg max-w-container-max mx-auto space-y-8 select-text">
+        <!-- Hero Section -->
+        <div>
+          <h1 class="font-display-lg text-4xl text-on-surface mb-2 font-bold">Where to next, Alex?</h1>
+          <p class="font-body-lg text-body-lg text-on-surface-variant">Your AI travel agents are ready to coordinate your next adventure.</p>
+        </div>
+
+        <!-- Search Form Card -->
+        <div class="bg-surface-container/60 backdrop-blur-xl border border-outline-variant/30 rounded-xl p-8 shadow-xl coral-glow transition-all duration-500">
+          <form id="planner-form" class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+              <div class="flex flex-col gap-2">
+                <label class="font-label-caps text-[10px] text-on-surface-variant px-1 uppercase opacity-60 font-bold">Flying From</label>
+                <div class="flex items-center gap-3 bg-surface-container-lowest/50 p-4 rounded-lg border border-outline-variant/20">
+                  <span class="material-symbols-outlined text-primary text-base">flight_takeoff</span>
+                  <input id="origin-query" class="bg-transparent border-none p-0 focus:ring-0 w-full font-body-md text-on-surface text-sm" type="text" value="San Francisco (SFO)"/>
+                </div>
+              </div>
+              <div class="flex flex-col gap-2">
+                <label class="font-label-caps text-[10px] text-on-surface-variant px-1 uppercase opacity-60 font-bold">Flying To</label>
+                <div class="flex items-center gap-3 bg-surface-container-lowest/50 p-4 rounded-lg border border-outline-variant/20">
+                  <span class="material-symbols-outlined text-primary text-base">location_on</span>
+                  <input id="destination-query" class="bg-transparent border-none p-0 focus:ring-0 w-full font-body-md text-on-surface text-sm" type="text" placeholder="Tokyo, Japan" value="Tokyo, Japan" />
+                </div>
+              </div>
+              <div class="flex flex-col gap-2">
+                <label class="font-label-caps text-[10px] text-on-surface-variant px-1 uppercase opacity-60 font-bold">Travel Details</label>
+                <div class="flex items-center gap-3 bg-surface-container-lowest/50 p-4 rounded-lg border border-outline-variant/20">
+                  <span class="material-symbols-outlined text-primary text-base">payments</span>
+                  <select id="budget" class="bg-transparent border-none p-0 focus:ring-0 w-full font-body-md text-on-surface text-sm">
+                    <option value="Economy">Economy Tier</option>
+                    <option value="Mid-range" selected>Mid-range Tier</option>
+                    <option value="Luxury">Luxury Tier</option>
+                  </select>
+                </div>
+              </div>
+              <div class="flex flex-col gap-2">
+                <label class="font-label-caps text-[10px] text-on-surface-variant px-1 uppercase opacity-60 font-bold">Preferences</label>
+                <div class="flex items-center gap-3 bg-surface-container-lowest/50 p-4 rounded-lg border border-outline-variant/20">
+                  <span class="material-symbols-outlined text-primary text-base">group</span>
+                  <select id="style" class="bg-transparent border-none p-0 focus:ring-0 w-full font-body-md text-on-surface text-sm">
+                    <option value="Cultural" selected>Cultural Style</option>
+                    <option value="Adventure">Adventure Style</option>
+                    <option value="Relaxed">Relaxed Style</option>
+                    <option value="Family">Family Style</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            
+            <div class="flex items-center justify-between gap-6 pt-2">
+              <div class="flex items-center gap-2">
+                <label class="font-label-caps text-[10px] text-on-surface-variant px-1 uppercase opacity-60 font-bold">Duration (Days)</label>
+                <input type="number" id="duration" class="bg-surface-container-lowest/50 border border-outline-variant/20 rounded px-3 py-1.5 w-16 text-center text-sm focus:ring-1 focus:ring-primary font-data-mono text-on-surface" min="3" max="7" value="5">
+              </div>
+              <button type="submit" class="flex-grow bg-primary-container text-on-primary-container py-4 rounded-lg font-headline-sm text-base font-bold flex items-center justify-center gap-3 shimmer hover:scale-[1.01] transition-transform shadow-lg">
+                Plan My Trip with AI ✦
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- AI Status Pipeline -->
+        <div class="space-y-4" id="pipeline-panel">
+          <div class="flex items-center justify-between">
+            <h2 class="font-label-caps text-xs text-on-surface-variant uppercase tracking-widest font-bold">Active AI Orchestration Pipeline</h2>
+            <span class="flex items-center gap-2 text-primary font-data-mono text-xs font-semibold">
+              <span id="agent-pulse-dot" class="w-2 h-2 rounded-full bg-primary agent-pulse"></span>
+              <span id="agent-pulse-text">SYSTEM_SYNCING...</span>
+            </span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="flex items-center gap-3 bg-surface-container p-4 rounded-lg border border-outline-variant/20 relative" id="pipe-flight">
+              <span class="text-xl">✈️</span>
+              <div class="flex flex-col">
+                <span class="font-data-mono text-xs text-on-surface font-bold">FLIGHT_SEARCH</span>
+                <span class="text-[9px] text-on-surface-variant opacity-60" id="pipe-flight-status">STANDBY</span>
+              </div>
+              <div class="ml-auto w-12 h-1 bg-surface-container-high rounded-full overflow-hidden hidden" id="pipe-flight-progress">
+                <div class="bg-primary h-full w-2/3 animate-pulse"></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 bg-surface-container p-4 rounded-lg border border-outline-variant/20 relative" id="pipe-hotel">
+              <span class="text-xl">🏨</span>
+              <div class="flex flex-col">
+                <span class="font-data-mono text-xs text-on-surface font-bold">HOTEL_CURATION</span>
+                <span class="text-[9px] text-on-surface-variant opacity-60" id="pipe-hotel-status">STANDBY</span>
+              </div>
+              <div class="ml-auto w-12 h-1 bg-surface-container-high rounded-full overflow-hidden hidden" id="pipe-hotel-progress">
+                <div class="bg-primary h-full w-2/3 animate-pulse"></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 bg-surface-container p-4 rounded-lg border border-outline-variant/20 relative" id="pipe-weather">
+              <span class="text-xl">🌤️</span>
+              <div class="flex flex-col">
+                <span class="font-data-mono text-xs text-on-surface font-bold">WEATHER_PREDICT</span>
+                <span class="text-[9px] text-on-surface-variant opacity-60" id="pipe-weather-status">STANDBY</span>
+              </div>
+              <div class="ml-auto w-12 h-1 bg-surface-container-high rounded-full overflow-hidden hidden" id="pipe-weather-progress">
+                <div class="bg-primary h-full w-2/3 animate-pulse"></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 bg-surface-container p-4 rounded-lg border border-outline-variant/20 relative" id="pipe-itinerary">
+              <span class="text-xl">🗓️</span>
+              <div class="flex flex-col">
+                <span class="font-data-mono text-xs text-on-surface font-bold">ITINERARY_ENGINE</span>
+                <span class="text-[9px] text-on-surface-variant opacity-60" id="pipe-itinerary-status">STANDBY</span>
+              </div>
+              <div class="ml-auto w-12 h-1 bg-surface-container-high rounded-full overflow-hidden hidden" id="pipe-itinerary-progress">
+                <div class="bg-primary h-full w-2/3 animate-pulse"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Platform Control Plane -->
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-headline-md text-2xl text-on-surface font-bold">Travel Platform Control Plane</h2>
+              <p class="font-body-md text-sm text-on-surface-variant">Agent readiness, A2A flow, and MCP server architecture in one view.</p>
+            </div>
+          </div>
+          <div id="platform-control-container"></div>
+        </div>
+
+        <div class="space-y-6">
+          <div class="glass-panel rounded-xl p-8 border border-outline-variant/30">
+            <h2 class="font-headline-md text-2xl text-on-surface font-bold">Live destination search</h2>
+            <p class="font-body-md text-sm text-on-surface-variant mt-2">Type any city, region, or country. This version uses live map, weather, and travel provider data instead of a stored destination list.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MY ITINERARIES -->
+    <section id="itinerary-tab" class="tab-content hidden select-text">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-40 bg-surface/85 backdrop-blur-md border-b border-outline-variant/20 h-20 flex justify-between items-center px-margin-desktop">
+        <div>
+          <h2 class="font-headline-md text-headline-sm text-on-surface font-bold" id="itinerary-dest-title">Bali, Indonesia</h2>
+          <p class="text-on-surface-variant text-xs" id="itinerary-dates">June 14–21, 2025</p>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="flex items-center gap-2 px-4 py-2 bg-tertiary/10 text-tertiary rounded-full border border-tertiary/20">
+            <span class="material-symbols-outlined text-sm">sunny</span>
+            <span class="font-label-caps text-xs font-bold" id="itinerary-weather-tag">☀️ 28–31°C</span>
+          </div>
+          <button class="px-5 py-2 border border-outline-variant text-on-surface rounded-lg hover:bg-surface-container-low transition-colors font-label-caps text-[10px] font-bold" onclick="alert('Exporting PDF...')">
+            EXPORT PDF
+          </button>
+          <button class="relative px-6 py-2 bg-primary-container text-on-primary-container font-bold rounded-lg overflow-hidden coral-glow font-label-caps text-[10px]" onclick="switchTab('chat')">
+            <span class="relative z-10">EDIT WITH AI</span>
+            <div class="absolute inset-0 shimmer"></div>
+          </button>
+        </div>
+      </header>
+
+      <!-- Summary Strips -->
+      <section class="px-margin-desktop py-stack-md flex gap-4 overflow-x-auto no-scrollbar border-b border-outline-variant/10">
+        <div class="flex items-center gap-2 bg-surface-container-high px-4 py-2 rounded-lg border border-outline-variant/30 whitespace-nowrap text-xs">
+          <span class="material-symbols-outlined text-primary text-sm">flight_takeoff</span>
+          <span class="font-label-caps uppercase text-on-surface" id="strip-flight">FLIGHT: EMIRATES / CONFIRMED</span>
+        </div>
+        <div class="flex items-center gap-2 bg-surface-container-high px-4 py-2 rounded-lg border border-outline-variant/30 whitespace-nowrap text-xs">
+          <span class="material-symbols-outlined text-secondary text-sm">hotel</span>
+          <span class="font-label-caps uppercase text-on-surface" id="strip-hotel">HOTEL: MANDAPA RITZ-CARLTON</span>
+        </div>
+        <div class="flex items-center gap-2 bg-surface-container-high px-4 py-2 rounded-lg border border-outline-variant/30 whitespace-nowrap text-xs">
+          <span class="material-symbols-outlined text-tertiary text-sm">cloud</span>
+          <span class="font-label-caps uppercase text-on-surface" id="strip-weather">WEATHER: TROPICAL / CLEAR</span>
+        </div>
+        <div class="flex items-center gap-2 bg-surface-container-high px-4 py-2 rounded-lg border border-outline-variant/30 whitespace-nowrap text-xs">
+          <span class="material-symbols-outlined text-primary text-sm">payments</span>
+          <span class="font-label-caps uppercase text-on-surface font-bold text-primary" id="strip-cost">TOTAL EST: ₹4,16,500</span>
+        </div>
+      </section>
+
+      <!-- 2-Column Grid -->
+      <div class="px-margin-desktop grid grid-cols-12 gap-gutter py-stack-lg">
+        <!-- Left Column: Timeline switcher & Day activities -->
+        <div class="col-span-12 lg:col-span-8 space-y-6">
+          <div class="flex items-center gap-3 border-b border-outline-variant/20 pb-2" id="day-tabs-bar">
+            <!-- Day tabs dynamically injected -->
+          </div>
+          <div id="itinerary-pane">
+            <!-- Injected by components.js -->
+          </div>
+        </div>
+        
+        <!-- Right Column: Flight, Hotel & Weather details widgets -->
+        <aside class="col-span-12 lg:col-span-4 space-y-6">
+          <!-- Flight detail card -->
+          <div id="itinerary-flight-card"></div>
+          <!-- Hotel detail card -->
+          <div id="itinerary-hotel-card"></div>
+          <!-- Weather forecast widget -->
+          <div class="bg-surface-container rounded-xl border border-outline-variant/30 p-6" id="itinerary-weather-pane"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 3: EXPENSE DASHBOARD -->
+    <section id="expenses-tab" class="tab-content hidden select-text">
+      <!-- Top Bar -->
+      <header class="flex justify-between items-center w-full px-margin-desktop h-20 bg-surface/85 backdrop-blur-md border-b border-outline-variant/20 sticky top-0 z-40">
+        <div class="flex items-center gap-6">
+          <h1 class="font-display-lg text-headline-sm font-bold text-on-surface leading-none" id="expense-dest-title">Bali Trip Expenses</h1>
+          <p class="text-on-surface-variant text-xs hidden md:block">Real-time expenditure analyzer</p>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="relative group">
+            <input class="bg-surface-container border-none rounded-full px-5 py-2 text-xs w-64 focus:ring-2 focus:ring-primary/50 transition-all outline-none font-body-sm text-on-surface" placeholder="Search expenses..." type="text"/>
+            <span class="material-symbols-outlined absolute right-3 top-2 text-on-surface-variant text-sm">search</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="px-margin-desktop py-stack-lg max-w-container-max mx-auto" id="expenses-pane">
+        <!-- Injected by components.js -->
+      </div>
+    </section>
+
+    <!-- TAB 4: TRAVEL ASSISTANT -->
+    <section id="chat-tab" class="tab-content hidden select-none">
+      <!-- Top Bar -->
+      <header class="h-20 w-full px-margin-desktop flex justify-between items-center bg-surface/85 backdrop-blur-md border-b border-outline-variant/20 sticky top-0 z-40">
+        <div class="flex items-center gap-8">
+          <h1 class="font-display-lg text-headline-sm font-bold text-on-surface leading-none">Travel Assistant</h1>
+          <div class="hidden md:flex items-center gap-6">
+            <a class="text-on-surface-variant font-body-md hover:text-primary transition-colors text-xs" href="#" onclick="switchTab('itinerary')">Itinerary View</a>
+          </div>
+        </div>
+      </header>
+
+      <!-- Chat split window -->
+      <div class="flex h-[calc(100vh-160px)] overflow-hidden">
+        <!-- Left Side Pane: Active list & agents online status -->
+        <aside class="w-[320px] bg-surface-container-low/50 border-r border-outline-variant/20 p-stack-md flex flex-col gap-stack-lg overflow-y-auto">
+          <div>
+            <h3 class="font-label-caps text-[10px] text-on-surface-variant mb-stack-md font-bold tracking-widest uppercase">ACTIVE TRIPS</h3>
+            <div class="space-y-2">
+              <div class="p-4 rounded-xl bg-surface-container-high border border-primary/30 coral-glow cursor-pointer relative overflow-hidden group">
+                <div class="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent"></div>
+                <div class="relative z-10 flex flex-col gap-1 select-text">
+                  <div class="flex justify-between items-start">
+                    <span class="font-bold text-base text-on-surface" id="chat-active-dest">Bali, ID</span>
+                    <span class="text-[9px] bg-primary/20 text-primary px-2 py-0.5 rounded-full font-bold">ACTIVE</span>
+                  </div>
+                  <span class="text-xs text-on-surface-variant">Aug 14 - Aug 21, 2025</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <h3 class="font-label-caps text-[10px] text-on-surface-variant mb-stack-md font-bold tracking-widest uppercase">WAYFNDRAI AGENTS</h3>
+            <div class="space-y-4">
+              <div class="flex items-center gap-3">
+                <div class="w-2.5 h-2.5 rounded-full bg-tertiary agent-pulse"></div>
+                <div class="flex flex-col">
+                  <span class="text-xs font-semibold text-on-surface">Flight Search Agent</span>
+                  <span class="text-[9px] font-data-mono text-tertiary">STANDBY</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-2.5 h-2.5 rounded-full bg-tertiary agent-pulse"></div>
+                <div class="flex flex-col">
+                  <span class="text-xs font-semibold text-on-surface">Hotel Curation Agent</span>
+                  <span class="text-[9px] font-data-mono text-tertiary">STANDBY</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-2.5 h-2.5 rounded-full bg-tertiary agent-pulse"></div>
+                <div class="flex flex-col">
+                  <span class="text-xs font-semibold text-on-surface">Itinerary Planning Agent</span>
+                  <span class="text-[9px] font-data-mono text-tertiary">STANDBY</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right Side Pane: Chat Messages conversation screen -->
+        <section class="flex-grow flex flex-col relative bg-surface overflow-hidden">
+          <canvas id="confetti" class="confetti-canvas"></canvas>
+          <div class="flex-grow overflow-y-auto p-8 space-y-6 select-text h-[calc(100%-80px)] no-scrollbar" id="chat-messages">
+            <!-- Initial Coordinator Greeting -->
+            <div class="flex gap-4">
+              <div class="w-8 h-8 rounded-full bg-primary flex-shrink-0 flex items-center justify-center border border-outline-variant/30">
+                <span class="material-symbols-outlined text-[18px] text-on-primary">smart_toy</span>
+              </div>
+              <div class="flex flex-col gap-3 max-w-lg">
+                <div class="text-sm leading-relaxed text-on-surface bg-surface-container p-4 rounded-xl border border-outline-variant/20 font-body-sm">
+                  Hi. I plan live trips from external data sources. Enter a destination and origin in the Plan Trip tab, then ask for changes here.
+                </div>
+              </div>
+            </div>
+
+            <!-- Typing Indicator (Hidden Initially) -->
+            <div class="flex gap-4 items-center hidden" id="typing-indicator">
+              <div class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center">
+                <span class="material-symbols-outlined text-primary compass-spin text-lg">explore</span>
+              </div>
+              <span class="text-xs text-on-surface-variant italic font-body-sm">Agent is crafting your experience...</span>
+            </div>
+          </div>
+
+          <!-- Quick Action Bar -->
+          <div class="p-4 bg-gradient-to-t from-surface via-surface to-transparent border-t border-outline-variant/10 select-none">
+            <div class="max-w-4xl mx-auto flex flex-col gap-3">
+              <!-- Quick Response Chips -->
+              <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+                <button class="bg-surface-container-high hover:bg-primary/20 border border-outline-variant/30 rounded-full px-4 py-2 text-[10px] font-semibold text-on-surface-variant transition-colors whitespace-nowrap" onclick="sendQuickMessage('make it cheaper')">Make it cheaper</button>
+                <button class="bg-surface-container-high hover:bg-primary/20 border border-outline-variant/30 rounded-full px-4 py-2 text-[10px] font-semibold text-on-surface-variant transition-colors whitespace-nowrap" onclick="sendQuickMessage('upgrade to luxury')">Upgrade to luxury</button>
+                <button class="bg-surface-container-high hover:bg-primary/20 border border-outline-variant/30 rounded-full px-4 py-2 text-[10px] font-semibold text-on-surface-variant transition-colors whitespace-nowrap" onclick="sendQuickMessage('change the destination to Tokyo for 6 days')">Change destination</button>
+              </div>
+              <!-- Message Input Form -->
+              <form id="chat-form" class="bg-surface-container-high border border-outline-variant/30 rounded-xl p-2 flex items-center gap-2 coral-glow focus-within:border-primary/50 transition-all">
+                <button class="p-2 text-on-surface-variant hover:text-primary transition-colors flex items-center justify-center" type="button">
+                  <span class="material-symbols-outlined text-lg">public</span>
+                </button>
+                <div class="h-6 w-px bg-outline-variant/30 mx-1"></div>
+                <select class="bg-transparent border-none text-[10px] font-bold text-primary focus:ring-0 cursor-pointer appearance-none px-2 pr-6 outline-none">
+                  <option>Auto-Agent</option>
+                  <option>Logistics</option>
+                  <option>Hotel Agent</option>
+                  <option>Weather Agent</option>
+                </select>
+                <input id="chat-input" class="bg-transparent border-none flex-grow text-sm focus:ring-0 placeholder:text-on-surface-variant/40 outline-none text-on-surface" placeholder="Ask WayfndrAI to adjust hotels, flights, or activities..." type="text" autocomplete="off"/>
+                <button type="submit" class="bg-primary-container text-on-primary-container w-10 h-10 rounded-xl flex items-center justify-center transition-all hover:scale-105 active:scale-95 group">
+                  <span class="material-symbols-outlined text-sm transition-transform group-hover:translate-x-0.5">send</span>
+                </button>
+              </form>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- TAB 5: SETTINGS -->
+    <section id="settings-tab" class="tab-content hidden select-text px-margin-desktop py-stack-lg max-w-container-max mx-auto space-y-6">
+      <div>
+        <h1 class="font-display-lg text-2xl text-on-surface font-bold leading-none">Settings & Integration</h1>
+        <p class="text-on-surface-variant text-xs mt-1">Manage API configurations and model preferences</p>
+      </div>
+      
+      <div class="glass-panel p-6 rounded-xl space-y-6 max-w-xl">
+        <h3 class="font-bold text-base text-on-surface flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary">key</span> Gemini Model Connection
+        </h3>
+        <p class="text-xs text-on-surface-variant leading-relaxed">
+          Pasting your Google AI Studio API key enables real-time LLM requests to generate custom flights, hotels, and custom travel activities dynamically. 
+        </p>
+        
+        <div class="space-y-2">
+          <label class="font-label-caps text-[10px] text-on-surface-variant font-bold uppercase tracking-wider">Gemini API Key</label>
+          <div class="flex gap-2">
+            <input type="password" id="gemini-key-input" class="bg-background border border-outline-variant/30 rounded-lg px-4 py-2.5 flex-grow text-xs font-data-mono text-on-surface focus:ring-1 focus:ring-primary focus:border-primary outline-none" placeholder="Paste your AI Studio API key (AIzaSy...)">
+            <button id="save-key-btn" class="bg-primary text-on-primary font-bold px-6 py-2 rounded-lg font-label-caps text-xs">SAVE</button>
+          </div>
+          <p class="text-[10px] text-tertiary" id="key-status-label">Offline mock mode active (Fallback)</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Expandable A2A Agent Collaboration Log -->
+  <footer class="fixed bottom-0 right-0 left-[240px] z-50">
+    <details class="group bg-surface-container-highest/95 backdrop-blur-xl border-t border-outline-variant/30" id="agent-log-drawer">
+      <summary class="flex items-center justify-between px-margin-desktop py-4 cursor-pointer list-none select-none">
+        <div class="flex items-center gap-4">
+          <div class="flex gap-1">
+            <div class="w-1.5 h-1.5 bg-primary rounded-full animate-pulse"></div>
+            <div class="w-1.5 h-1.5 bg-primary rounded-full animate-pulse [animation-delay:200ms]"></div>
+            <div class="w-1.5 h-1.5 bg-primary rounded-full animate-pulse [animation-delay:400ms]"></div>
+          </div>
+          <span class="font-label-caps text-label-caps tracking-widest text-on-surface text-[10px] font-bold">A2A AGENT COLLABORATION LOG</span>
+        </div>
+        <span class="material-symbols-outlined transition-transform duration-300 group-open:rotate-180 text-sm">expand_less</span>
+      </summary>
+      <div id="agent-log-container" class="px-margin-desktop pb-8 pt-2 max-h-60 overflow-y-auto font-data-mono text-xs text-on-surface-variant space-y-2 select-text no-scrollbar">
+        <!-- Live logs print here -->
+      </div>
+    </details>
+  </footer>
+
+  <!-- Loaded Global JS Scripts sequentially -->
+  <script src="src/components.js"></script>
+  <script src="src/agents.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>
